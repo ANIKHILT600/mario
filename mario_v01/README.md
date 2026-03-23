@@ -1,4 +1,4 @@
-# Containerize the App
+# MARIO_V01 -- Containerize the App
 
 In this version, we will be containerize the app using docker and test it locally first.
 
@@ -22,16 +22,22 @@ Note: Treat mario_v01/database/* as the physical database server blueprint (Infr
 ## Step 2: Containerizing the Backend (FastAPI)
 The backend needs a lightweight Python image to install dependencies and run the Uvicorn server. Prepare the Docker file:
 
-Create backend/Dockerfile
+Note: We should use multistage Dockerfile to optimize the image and container size.
+
+### 2-A: Normal Dockerfile
+
+First Create backend/Dockerfile and observe container size
 
 ```
-# backend/Dockerfile
+# backend/Dockerfile (Normal build for the FastAPI backend)
 FROM python:3.11-slim
 WORKDIR /app
 
 # copy and install requirements.txt
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+
+# Install dependencies
+RUN pip install -r requirements.txt
 
 # copy app code to current /app directory in container
 COPY . .
@@ -40,8 +46,73 @@ COPY . .
 EXPOSE 8000
 
 # start the backend (FastAPI engine)
+# CMD defines the primary, permanent runtime process that keeps the container alive.
+# 'main:app' loads the 'app' FastAPI object from 'main.py'.
+# '--host 0.0.0.0' is critical for Docker networking: it forces Uvicorn to listen to external traffic 
+# from the Docker bridge (like Nginx) instead of just internal loopback traffic.
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
+
+
+### 2-B: Multi-Stage Dockerfile
+
+Multi-stage builds are a massive DevSecOps best practice. They reduce image size and attack surface by removing all build tools (like compilers) from the final production container.
+
+Now Create backend/Dockerfile and observe container size. We are using Multi-stage Dockerfile in our project.
+
+```
+# backend/Dockerfile
+# ── Stage 1: builder ─────────────────────────────────────────
+# We use this temporary "builder" stage solely to download/compile Python packages.
+FROM python:3.12-slim AS builder
+WORKDIR /app
+
+# Load our dependency list first to cache this layer in Docker
+COPY requirements.txt .
+
+# Install dependencies directly into the system packages.
+# We use --no-cache-dir so pip immediately deletes the installer files after extracting them, 
+# keeping your final Docker Image lean, fast to pull, and cheap to store in registries.
+RUN pip install --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+# ── Stage 2: runtime ─────────────────────────────────────────
+# This is the final pristine image that will actually be deployed to Production.
+FROM python:3.12-slim AS runtime
+WORKDIR /app
+
+# We surgically pluck ONLY the compiled site-packages and Uvicorn binaries 
+# from the 'builder' stage, leaving all the bloated build tools behind!
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# Now we copy in our actual Python application code (main.py, models, etc.)
+COPY . .
+
+# DevSecOps Requirement: Creating a non-root User
+# By default, Docker runs code as "root". If a hacker breaches the container, 
+# they get root access. We create an isolated 'appuser' heavily restricting their privileges.
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+USER appuser
+
+# Documenting that exactly port 8000 must be opened to outside traffic
+EXPOSE 8000
+
+# Docker Healthcheck: Prevents deploying broken containers. 
+# If the app freezes, this script fails, and Docker/Kubernetes knows to automatically 
+# reboot the container to self-heal.
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+
+# CMD is the permanent process keeping the container alive.
+# `--host 0.0.0.0`: Forces the API to listen to the Docker Bridge network (Not just localhost).
+# `--workers 2`: Spawns multiple identical Python processes to handle many players at perfectly the same time.
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+```
+
+* You can try creating docker containers (2-A & 2-B) and observe the container size, and compare it , you will see the size got optimized in multi-stage image container.
+
+to be add ...
 
 ## Step 3: Containerizing the Frontend (Nginx/Phaser)
 The frontend doesn't need Python to run; it just needs a blazing-fast static web server like Nginx, which will also act as our reverse proxy to fix cross-origin (CORS) issues. 
