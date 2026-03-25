@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GCP Mario — A production-grade browser platformer game built with Phaser.js and FastAPI, deployable on Google Kubernetes Engine." />
+  <title>GCP Mario Game 🍄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SCREEN: Title / Entry Screen                           -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="title-screen" class="screen active">
+    <div class="title-bg-stars"></div>
+    <div class="title-content">
+      <div class="title-logo">
+        <span class="logo-gcp">GCP</span>
+        <span class="logo-mario">🍄 MARIO</span>
+      </div>
+      <p class="title-subtitle">A production-grade platformer on Kubernetes</p>
+
+      <div class="name-entry-box">
+        <label for="player-name-input" class="input-label">ENTER YOUR NAME</label>
+        <input
+          type="text"
+          id="player-name-input"
+          class="name-input"
+          maxlength="20"
+          placeholder="Player1"
+          autocomplete="off"
+        />
+        <button id="start-game-btn" class="btn btn-primary">▶ START GAME</button>
+        <button id="view-leaderboard-btn" class="btn btn-secondary">🏆 LEADERBOARD</button>
+      </div>
+
+      <div class="controls-hint">
+        <span>← → Move</span>
+        <span>SPACE / ↑ Jump</span>
+        <span>Double Jump supported!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SCREEN: Leaderboard Overlay                            -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="leaderboard-screen" class="screen">
+    <div class="leaderboard-panel">
+      <h1 class="leaderboard-title">🏆 TOP SCORES</h1>
+      <div id="leaderboard-list" class="leaderboard-list">
+        <p class="loading-text">Loading...</p>
+      </div>
+      <button id="close-leaderboard-btn" class="btn btn-secondary">✕ CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SCREEN: Game Canvas (Phaser renders here)              -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="game-screen" class="screen">
+    <!-- HUD — rendered on top of the canvas -->
+    <div id="hud" class="hud">
+      <div class="hud-item">
+        <span class="hud-label">PLAYER</span>
+        <span id="hud-player" class="hud-value">—</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">SCORE</span>
+        <span id="hud-score" class="hud-value">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">COINS</span>
+        <span id="hud-coins" class="hud-value">🪙 0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">LEVEL</span>
+        <span id="hud-level" class="hud-value">1 / 10</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">TIME</span>
+        <span id="hud-timer" class="hud-value">—</span>
+      </div>
+    </div>
+    <!-- Phaser canvas is injected here by game.js -->
+    <div id="phaser-container"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SCREEN: Game Over / Level Complete Overlay             -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="result-screen" class="screen">
+    <div class="result-panel">
+      <div id="result-icon" class="result-icon">🍄</div>
+      <h2 id="result-title" class="result-title">LEVEL COMPLETE!</h2>
+      <div id="result-stats" class="result-stats"></div>
+      <div class="result-buttons">
+        <button id="next-level-btn" class="btn btn-primary">▶ NEXT LEVEL</button>
+        <button id="retry-btn" class="btn btn-secondary">↺ RETRY</button>
+        <button id="menu-btn" class="btn btn-ghost">⌂ MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phaser 3 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+  <!-- Game modules -->
+  <script src="js/api.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/scenes/BootScene.js"></script>
+  <script src="js/scenes/GameScene.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
