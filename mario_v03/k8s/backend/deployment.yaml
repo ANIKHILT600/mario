@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mario-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mario-backend
+  template:
+    metadata:
+      labels:
+        app: mario-backend
+    spec:
+      containers:
+      - name: backend
+        # ---------------------------------------------------------
+        # TODO: Replace with GCR/Artifact Registry Image URL 
+        # ---------------------------------------------------------
+        image: asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MONGO_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: username
+        - name: MONGO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: password
+        - name: DATABASE_URL
+          value: "mongodb://$(MONGO_USERNAME):$(MONGO_PASSWORD)@mario-db:27017/admin"

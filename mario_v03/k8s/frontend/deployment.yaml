@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mario-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mario-frontend
+  template:
+    metadata:
+      labels:
+        app: mario-frontend
+    spec:
+      containers:
+      - name: frontend
+        # ---------------------------------------------------------
+        # TODO: Replace with GCR/Artifact Registry Image URL 
+        # ---------------------------------------------------------
+        image: asia-south1-docker.pkg.dev/mario-491714/mario-frontend-repo/frontend:latest
+        ports:
+        - containerPort: 80
