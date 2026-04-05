@@ -17,6 +17,7 @@ spec:
         # ---------------------------------------------------------
         # TODO: Replace with GCR/Artifact Registry Image URL 
         # ---------------------------------------------------------
-        image: asia-south1-docker.pkg.dev/mario-491714/mario-frontend-repo/frontend:latest
+        image: asia-south1-docker.pkg.dev/mario-491714/mario-frontend-repo/frontend:v1
+        imagePullPolicy: Always
         ports:
         - containerPort: 80

@@ -12,7 +12,7 @@ This repository phase manages the Kubernetes deployments, services, and ingress 
 ## K8s manifests and local testing
 
 ### Step 1: Upload Code to the Jenkins Server
-Push your latest mario-game code to GitHub from your local machine, SSH into the Jenkins server, and run git clone <your-repo>.
+Push your latest mario-game code to GitHub from your local machine, SSH into the Jenkins server, and run git clone https://github.com/ANIKHILT600/mario.git.
 
 ### Step 2: Build & Push the Docker Images manually
 Inside the Jenkins Server, you will manually build your images and beam them over to your new Google Artifact Registry. Run below commands:
@@ -35,6 +35,9 @@ docker build -t asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backe
 
 docker push asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:v1
 ```
+Note: Kubernetes completely ignores the Dockerfile HEALTHCHECK instruction. Here is why Kubernetes strips out the Docker check and forces you to rewrite it in the backend/deployment.yaml
+
+
 
 ### Step 3: Update your Deployment YAMLs
 
@@ -46,8 +49,8 @@ Example:
 
 as
 
-1. image: asia-south1-docker.pkg.dev/mario-491714/mario-frontend-repo/frontend:latest
-2. image: asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:latest
+1. image: asia-south1-docker.pkg.dev/mario-491714/mario-frontend-repo/frontend:v1
+2. image: asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:v1
 
 ### Step 4: Blast it to GKE!
 Once the YAMLs point to the real Artifact images, you will fire them at K8s!
@@ -64,7 +67,15 @@ kubectl apply -f k8s/frontend/
 kubectl apply -f k8s/ingress/
 ```
 
+### Step 5: Check in browser
+ 
+1. Look for ingress configuration which will provision one global LB:
+ ```
+ kubectl get ingress
+```
+2. get the ADDRESS field IP
 
+3. check on browser http://<ingress-IP>
 
 
 

@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mario-db-seed
+  annotations:
+    # This annotation ensures the job is recreated/hooked cleanly if using Helm later
+    "helm.sh/hook": post-install,post-upgrade
+spec:
+  # Delete the job automatically after a successful run to keep the cluster clean
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      containers:
+      - name: seed
+        image: curlimages/curl:latest
+        command: ["/bin/sh", "-c"]
+        # Wait 45 seconds for the backend Uvicorn APIs to fully wake up, then securely seed the database over the internal cluster DNS!
+        args: ["sleep 45 && curl -X POST -H 'Content-Length: 0' http://mario-backend:80/api/levels/seed"]
+      restartPolicy: OnFailure

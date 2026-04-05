@@ -14,12 +14,23 @@ spec:
     spec:
       containers:
       - name: backend
-        # ---------------------------------------------------------
-        # TODO: Replace with GCR/Artifact Registry Image URL 
-        # ---------------------------------------------------------
-        image: asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:latest
+        # Secure image pull from Google Artifact Registry
+        image: asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:v1
         ports:
         - containerPort: 8000
+        # GCLB strictly requires this to know how to verify the pods are alive!
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
         env:
         - name: MONGO_USERNAME
           valueFrom:
@@ -31,5 +42,5 @@ spec:
             secretKeyRef:
               name: mongodb-secret
               key: password
-        - name: DATABASE_URL
+        - name: MONGO_URI
           value: "mongodb://$(MONGO_USERNAME):$(MONGO_PASSWORD)@mario-db:27017/admin"
