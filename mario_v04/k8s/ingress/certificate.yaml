@@ -1,0 +1,11 @@
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: mario-ssl-cert
+spec:
+  domains:
+    # ---------------------------------------------------------
+    # The DNS name that Google will automatically request an 
+    # SSL certificate for and auto-renew every 90 days.
+    # ---------------------------------------------------------
+    - tarangan4u.dpdns.org

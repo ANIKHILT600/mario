@@ -35,8 +35,9 @@ docker build -t asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backe
 
 docker push asia-south1-docker.pkg.dev/mario-491714/mario-backend-repo/backend:v1
 ```
-Note: Kubernetes completely ignores the Dockerfile HEALTHCHECK instruction. Here is why Kubernetes strips out the Docker check and forces you to rewrite it in the backend/deployment.yaml
-
+Notes: 
+1. Liveness & Readiness probes: Kubernetes completely ignores the Dockerfile HEALTHCHECK instruction. Here is why Kubernetes strips out the Docker check and forces you to rewrite it in the backend/deployment.yaml
+2. backend/seed-job.yaml file basically seeds the empty database. If you miss this game will work in offline mode.
 
 
 ### Step 3: Update your Deployment YAMLs
@@ -80,6 +81,13 @@ kubectl apply -f k8s/ingress/
 
 
 
+### Optional k8s commands
+- kubectl get all
+- kubectl get pod
+- kubectl get ingress
+- kubectl apply -f deployment.yaml
+- kubectl delete deployment mario-frontend
+- kubectl describe pod pod_id
 
 
 

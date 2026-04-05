@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mario-ingress
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    # Execute strict HTTP-to-HTTPS redirects to protect user traffic
+    networking.gke.io/v1beta1.FrontendConfig: "mario-frontend-config"
+    # Bind the Ingress to our permanent Terraform Static IP
+    kubernetes.io/ingress.global-static-ip-name: "mario-global-ip"
+    # Attach our Google-provisioned SSL certificate
+    networking.gke.io/managed-certificates: "mario-ssl-cert"
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: mario-backend
+            port:
+              number: 80
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mario-frontend
+            port:
+              number: 80
